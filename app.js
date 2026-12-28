@@ -34,7 +34,7 @@ let resizeTimer;
 
 /* ======================================================
    PAGE READY
-   Activates the simple hero entrance
+   Activates the hero entrance animations
 ====================================================== */
 
 function initializePage() {
@@ -44,10 +44,8 @@ function initializePage() {
 
   body.classList.remove('intro-active');
 
-
   /*
-    Add page-ready on the next animation frame
-    so the hero entrance animation can play.
+    Activate hero animations on the next frame.
   */
 
   requestAnimationFrame(() => {
@@ -62,7 +60,8 @@ function initializePage() {
 
 function createCustomCursor() {
   /*
-    Desktop / mouse only.
+    Only initialize on devices with a mouse
+    when reduced motion is disabled.
   */
 
   if (
@@ -73,114 +72,75 @@ function createCustomCursor() {
     return;
   }
 
-
   const cursor = document.createElement('div');
   const cursorLabel = document.createElement('div');
 
-
   cursor.className = 'luxury-cursor';
+  cursorLabel.className = 'luxury-cursor-label';
 
-  cursorLabel.className =
-    'luxury-cursor-label';
+  cursor.setAttribute('aria-hidden', 'true');
+  cursorLabel.setAttribute('aria-hidden', 'true');
 
+  body.append(cursor, cursorLabel);
 
-  cursor.setAttribute(
-    'aria-hidden',
-    'true'
-  );
+  /*
+    Mouse coordinates.
+  */
 
-  cursorLabel.setAttribute(
-    'aria-hidden',
-    'true'
-  );
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
 
-
-  body.append(
-    cursor,
-    cursorLabel
-  );
-
-
-  /* Mouse coordinates */
-
-  let mouseX =
-    window.innerWidth / 2;
-
-  let mouseY =
-    window.innerHeight / 2;
-
-
-  /* Cursor coordinates */
+  /*
+    Cursor coordinates.
+  */
 
   let cursorX = mouseX;
   let cursorY = mouseY;
 
-
-  /* Cursor label coordinates */
+  /*
+    Cursor label coordinates.
+  */
 
   let labelX = mouseX;
   let labelY = mouseY;
 
-
   let animationFrame;
 
-
-  /* ====================================================
-     CURSOR ANIMATION LOOP
-  ==================================================== */
+  /*
+    Smooth cursor movement.
+  */
 
   function renderCursor() {
-    /*
-      Eased movement creates the subtle
-      trailing effect.
-    */
+    cursorX += (mouseX - cursorX) * 0.24;
+    cursorY += (mouseY - cursorY) * 0.24;
 
-    cursorX +=
-      (mouseX - cursorX) * 0.24;
+    labelX += (mouseX - labelX) * 0.2;
+    labelY += (mouseY - labelY) * 0.2;
 
-    cursorY +=
-      (mouseY - cursorY) * 0.24;
+    cursor.style.transform = `
+      translate3d(
+        ${cursorX}px,
+        ${cursorY}px,
+        0
+      )
+      translate(-50%, -50%)
+    `;
 
+    cursorLabel.style.transform = `
+      translate3d(
+        ${labelX}px,
+        ${labelY}px,
+        0
+      )
+      translate(-50%, -50%)
+    `;
 
-    labelX +=
-      (mouseX - labelX) * 0.2;
-
-    labelY +=
-      (mouseY - labelY) * 0.2;
-
-
-    cursor.style.transform =
-      `
-        translate3d(
-          ${cursorX}px,
-          ${cursorY}px,
-          0
-        )
-        translate(-50%, -50%)
-      `;
-
-
-    cursorLabel.style.transform =
-      `
-        translate3d(
-          ${labelX}px,
-          ${labelY}px,
-          0
-        )
-        translate(-50%, -50%)
-      `;
-
-
-    animationFrame =
-      requestAnimationFrame(
-        renderCursor
-      );
+    animationFrame = requestAnimationFrame(renderCursor);
   }
 
-
-  /* ====================================================
-     TRACK MOUSE
-  ==================================================== */
+  /*
+    Track mouse movement.
+  */
 
   document.addEventListener(
     'mousemove',
@@ -188,129 +148,86 @@ function createCustomCursor() {
       mouseX = event.clientX;
       mouseY = event.clientY;
 
-      cursor.classList.add(
-        'visible'
-      );
+      cursor.classList.add('visible');
     },
     {
       passive: true
     }
   );
 
-
-  /* ====================================================
-     HIDE CURSOR WHEN LEAVING WINDOW
-  ==================================================== */
+  /*
+    Hide cursor when leaving the window.
+  */
 
   document.addEventListener(
     'mouseleave',
     () => {
-      cursor.classList.remove(
-        'visible'
-      );
-
-      cursorLabel.classList.remove(
-        'visible'
-      );
+      cursor.classList.remove('visible');
+      cursorLabel.classList.remove('visible');
     }
   );
-
 
   document.addEventListener(
     'mouseenter',
     () => {
-      cursor.classList.add(
-        'visible'
-      );
+      cursor.classList.add('visible');
     }
   );
 
+  /*
+    Interactive elements in the current HTML.
+  */
 
-  /* ====================================================
-     INTERACTIVE ELEMENTS
-  ==================================================== */
+  const interactiveElements = document.querySelectorAll(
+    [
+      'a',
+      'button',
+      '.editorial-entry',
+      '.about-impact-stat',
+      '.approach-step',
+      '.skill-group',
+      '.project-case-item',
+      '.certification-entry'
+    ].join(', ')
+  );
 
-  const interactiveElements =
-    document.querySelectorAll(
-      [
-        'a',
-        'button',
-        '.editorial-entry',
-        '.stat-card',
-        '.impact-item',
-        '.approach-step',
-        '.skill-group',
-        '.project-case-item'
-      ].join(', ')
-    );
+  interactiveElements.forEach(element => {
+    element.addEventListener(
+      'mouseenter',
+      () => {
+        cursor.classList.add('interactive');
 
+        const label =
+          element.dataset.cursor ||
+          getCursorLabel(element);
 
-  interactiveElements.forEach(
-    element => {
-
-      element.addEventListener(
-        'mouseenter',
-        () => {
-          cursor.classList.add(
-            'interactive'
-          );
-
-
-          const label =
-            element.dataset.cursor ||
-            getCursorLabel(element);
-
-
-          if (label) {
-            cursorLabel.textContent =
-              label;
-
-            cursorLabel.classList.add(
-              'visible'
-            );
-          } else {
-            cursorLabel.textContent = '';
-
-            cursorLabel.classList.remove(
-              'visible'
-            );
-          }
-        }
-      );
-
-
-      element.addEventListener(
-        'mouseleave',
-        () => {
-          cursor.classList.remove(
-            'interactive'
-          );
-
-
+        if (label) {
+          cursorLabel.textContent = label;
+          cursorLabel.classList.add('visible');
+        } else {
           cursorLabel.textContent = '';
-
-          cursorLabel.classList.remove(
-            'visible'
-          );
+          cursorLabel.classList.remove('visible');
         }
-      );
-
-    }
-  );
-
-
-  animationFrame =
-    requestAnimationFrame(
-      renderCursor
+      }
     );
 
+    element.addEventListener(
+      'mouseleave',
+      () => {
+        cursor.classList.remove('interactive');
+
+        cursorLabel.textContent = '';
+        cursorLabel.classList.remove('visible');
+      }
+    );
+  });
+
+  animationFrame = requestAnimationFrame(renderCursor);
 
   window.addEventListener(
     'beforeunload',
     () => {
-      cancelAnimationFrame(
-        animationFrame
-      );
+      cancelAnimationFrame(animationFrame);
     }
   );
 }
@@ -322,45 +239,32 @@ function createCustomCursor() {
 
 function getCursorLabel(element) {
   /*
-    Explicit data-cursor values in the HTML
-    always take priority.
+    Explicit HTML cursor labels take priority.
   */
 
   if (element.dataset.cursor) {
     return element.dataset.cursor;
   }
 
-
   /*
-    External links
+    External links.
   */
 
-  if (
-    element.matches(
-      'a[target="_blank"]'
-    )
-  ) {
+  if (element.matches('a[target="_blank"]')) {
     return 'OPEN';
   }
 
-
   /*
-    Email / contact CTA
+    Contact CTA.
   */
 
-  if (
-    element.classList.contains(
-      'contact-cta'
-    )
-  ) {
+  if (element.classList.contains('contact-cta')) {
     return 'SEND';
   }
 
-
   /*
-    The editorial Experience and Projects
-    remain visually interactive without
-    requiring cursor text.
+    Other editorial elements use the cursor
+    without displaying additional text.
   */
 
   return '';
@@ -380,83 +284,47 @@ function initializeHeroSpotlight() {
     return;
   }
 
-
   let spotlightFrame;
-
 
   hero.addEventListener(
     'mousemove',
     event => {
-      cancelAnimationFrame(
-        spotlightFrame
-      );
+      cancelAnimationFrame(spotlightFrame);
 
+      spotlightFrame = requestAnimationFrame(() => {
+        const rect = hero.getBoundingClientRect();
 
-      spotlightFrame =
-        requestAnimationFrame(
-          () => {
-            const rect =
-              hero.getBoundingClientRect();
+        const relativeX = event.clientX - rect.left;
+        const relativeY = event.clientY - rect.top;
 
+        const x = (relativeX / rect.width) * 100;
+        const y = (relativeY / rect.height) * 100;
 
-            const relativeX =
-              event.clientX -
-              rect.left;
-
-
-            const relativeY =
-              event.clientY -
-              rect.top;
-
-
-            const x =
-              (relativeX /
-                rect.width) *
-              100;
-
-
-            const y =
-              (relativeY /
-                rect.height) *
-              100;
-
-
-            hero.style.setProperty(
-              '--spotlight-x',
-              `${x.toFixed(2)}%`
-            );
-
-
-            hero.style.setProperty(
-              '--spotlight-y',
-              `${y.toFixed(2)}%`
-            );
-          }
+        hero.style.setProperty(
+          '--spotlight-x',
+          `${x.toFixed(2)}%`
         );
+
+        hero.style.setProperty(
+          '--spotlight-y',
+          `${y.toFixed(2)}%`
+        );
+      });
     },
     {
       passive: true
     }
   );
 
-
   /*
-    Reset when mouse leaves hero.
+    Reset spotlight when mouse leaves.
   */
 
   hero.addEventListener(
     'mouseleave',
     () => {
-      hero.style.setProperty(
-        '--spotlight-x',
-        '70%'
-      );
-
-
-      hero.style.setProperty(
-        '--spotlight-y',
-        '35%'
-      );
+      hero.style.setProperty('--spotlight-x', '70%');
+      hero.style.setProperty('--spotlight-y', '35%');
     }
   );
 }
@@ -472,63 +340,34 @@ function updateNavigation() {
     return;
   }
 
-
-  const currentScrollY =
-    Math.max(
-      window.scrollY,
-      0
-    );
-
+  const currentScrollY = Math.max(window.scrollY, 0);
 
   /*
-    Top of page.
+    At the top of the page.
   */
 
   if (currentScrollY < 80) {
-    nav.classList.remove(
-      'hidden',
-      'scrolled'
-    );
+    nav.classList.remove('hidden', 'scrolled');
   }
-
 
   /*
-    Scroll down.
+    Scrolling down.
   */
 
-  else if (
-    currentScrollY >
-    lastScrollY + 4
-  ) {
-    nav.classList.add(
-      'hidden',
-      'scrolled'
-    );
+  else if (currentScrollY > lastScrollY + 4) {
+    nav.classList.add('hidden', 'scrolled');
   }
-
 
   /*
-    Scroll up.
+    Scrolling up.
   */
 
-  else if (
-    currentScrollY <
-    lastScrollY - 4
-  ) {
-    nav.classList.remove(
-      'hidden'
-    );
-
-    nav.classList.add(
-      'scrolled'
-    );
+  else if (currentScrollY < lastScrollY - 4) {
+    nav.classList.remove('hidden');
+    nav.classList.add('scrolled');
   }
 
-
-  lastScrollY =
-    currentScrollY;
-
-
+  lastScrollY = currentScrollY;
   navTicking = false;
 }
 
@@ -538,77 +377,41 @@ function updateNavigation() {
 ====================================================== */
 
 function initializeActiveNavigation() {
-  if (
-    !sections.length ||
-    !navLinks.length
-  ) {
+  if (!sections.length || !navLinks.length) {
     return;
   }
 
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) {
+          return;
+        }
 
-  const observer =
-    new IntersectionObserver(
-      entries => {
-        entries.forEach(
-          entry => {
-            if (
-              !entry.isIntersecting
-            ) {
-              return;
-            }
+        const sectionId = entry.target.id;
 
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+        });
 
-            const sectionId =
-              entry.target.id;
-
-
-            /*
-              Clear previous active link.
-            */
-
-            navLinks.forEach(
-              link => {
-                link.classList.remove(
-                  'active'
-                );
-              }
-            );
-
-
-            /*
-              Find corresponding navigation link.
-            */
-
-            const activeLink =
-              document.querySelector(
-                `.nav-links a[href="#${sectionId}"]`
-              );
-
-
-            if (activeLink) {
-              activeLink.classList.add(
-                'active'
-              );
-            }
-          }
+        const activeLink = document.querySelector(
+          `.nav-links a[href="#${sectionId}"]`
         );
-      },
-      {
-        rootMargin:
-          '-42% 0px -42% 0px',
 
-        threshold: 0
-      }
-    );
-
-
-  sections.forEach(
-    section => {
-      observer.observe(
-        section
-      );
+        if (activeLink) {
+          activeLink.classList.add('active');
+        }
+      });
+    },
+    {
+      rootMargin: '-42% 0px -42% 0px',
+      threshold: 0
     }
   );
+
+  sections.forEach(section => {
+    observer.observe(section);
+  });
 }
 
 
@@ -617,83 +420,48 @@ function initializeActiveNavigation() {
 ====================================================== */
 
 function initializeSmoothNavigation() {
-  /*
-    Handles both top navigation and
-    internal hero links.
-  */
-
-  const internalLinks =
-    document.querySelectorAll(
-      'a[href^="#"]'
-    );
-
-
-  internalLinks.forEach(
-    link => {
-      link.addEventListener(
-        'click',
-        event => {
-          const targetId =
-            link.getAttribute(
-              'href'
-            );
-
-
-          /*
-            Ignore plain # links.
-          */
-
-          if (
-            !targetId ||
-            targetId === '#'
-          ) {
-            return;
-          }
-
-
-          const target =
-            document.querySelector(
-              targetId
-            );
-
-
-          if (!target) {
-            return;
-          }
-
-
-          event.preventDefault();
-
-
-          target.scrollIntoView({
-            behavior:
-              prefersReducedMotion.matches
-                ? 'auto'
-                : 'smooth',
-
-            block: 'start'
-          });
-
-
-          /*
-            Keep navigation visible after
-            a navigation click.
-          */
-
-          nav?.classList.remove(
-            'hidden'
-          );
-
-
-          if (window.scrollY > 80) {
-            nav?.classList.add(
-              'scrolled'
-            );
-          }
-        }
-      );
-    }
+  const internalLinks = document.querySelectorAll(
+    'a[href^="#"]'
   );
+
+  internalLinks.forEach(link => {
+    link.addEventListener(
+      'click',
+      event => {
+        const targetId = link.getAttribute('href');
+
+        if (!targetId || targetId === '#') {
+          return;
+        }
+
+        const target = document.querySelector(targetId);
+
+        if (!target) {
+          return;
+        }
+
+        event.preventDefault();
+
+        target.scrollIntoView({
+          behavior: prefersReducedMotion.matches
+            ? 'auto'
+            : 'smooth',
+          block: 'start'
+        });
+
+        /*
+          Keep navigation visible after clicking
+          an internal link.
+        */
+
+        nav?.classList.remove('hidden');
+
+        if (window.scrollY > 80) {
+          nav?.classList.add('scrolled');
+        }
+      }
+    );
+  });
 }
 
 
@@ -707,35 +475,21 @@ function updateScrollProgress() {
     return;
   }
 
-
   const scrollableHeight =
-    document.documentElement
-      .scrollHeight -
+    document.documentElement.scrollHeight -
     window.innerHeight;
-
 
   const percentage =
     scrollableHeight > 0
-      ? (
-          window.scrollY /
-          scrollableHeight
-        ) * 100
+      ? (window.scrollY / scrollableHeight) * 100
       : 0;
 
+  const clampedPercentage = Math.min(
+    Math.max(percentage, 0),
+    100
+  );
 
-  const clampedPercentage =
-    Math.min(
-      Math.max(
-        percentage,
-        0
-      ),
-      100
-    );
-
-
-  progressBar.style.width =
-    `${clampedPercentage}%`;
-
+  progressBar.style.width = `${clampedPercentage}%`;
 
   progressTicking = false;
 }
@@ -750,27 +504,20 @@ function initializeScrollEvents() {
     'scroll',
     () => {
       /*
-        Navigation update
+        Navigation update.
       */
 
       if (!navTicking) {
-        requestAnimationFrame(
-          updateNavigation
-        );
-
+        requestAnimationFrame(updateNavigation);
         navTicking = true;
       }
 
-
       /*
-        Progress bar update
+        Progress bar update.
       */
 
       if (!progressTicking) {
-        requestAnimationFrame(
-          updateScrollProgress
-        );
-
+        requestAnimationFrame(updateScrollProgress);
         progressTicking = true;
       }
     },
@@ -786,97 +533,59 @@ function initializeScrollEvents() {
 ====================================================== */
 
 function initializeScrollReveals() {
-  const revealElements =
-    document.querySelectorAll(
-      '.reveal'
-    );
-
+  const revealElements = document.querySelectorAll('.reveal');
 
   if (!revealElements.length) {
     return;
   }
 
-
   /*
-    Accessibility:
-    immediately show everything when
-    reduced motion is enabled.
+    Reduced motion accessibility.
   */
 
-  if (
-    prefersReducedMotion.matches
-  ) {
-    revealElements.forEach(
-      element => {
-        element.classList.add(
-          'visible'
-        );
-      }
-    );
+  if (prefersReducedMotion.matches) {
+    revealElements.forEach(element => {
+      element.classList.add('visible');
+    });
 
     return;
   }
 
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) {
+          return;
+        }
 
-  const observer =
-    new IntersectionObserver(
-      entries => {
-        entries.forEach(
-          entry => {
-            if (
-              !entry.isIntersecting
-            ) {
-              return;
-            }
+        entry.target.classList.add('visible');
 
+        /*
+          Animate only once.
+        */
 
-            entry.target.classList.add(
-              'visible'
-            );
-
-
-            /*
-              Animation only needs to happen once.
-            */
-
-            observer.unobserve(
-              entry.target
-            );
-          }
-        );
-      },
-      {
-        rootMargin:
-          '0px 0px -8% 0px',
-
-        threshold: 0.05
-      }
-    );
-
-
-  revealElements.forEach(
-    element => {
-      observer.observe(
-        element
-      );
+        observer.unobserve(entry.target);
+      });
+    },
+    {
+      rootMargin: '0px 0px -8% 0px',
+      threshold: 0.05
     }
   );
 
+  revealElements.forEach(element => {
+    observer.observe(element);
+  });
 
   /*
-    Safety fallback in case a browser
-    delays IntersectionObserver.
+    Safety fallback.
   */
 
   window.setTimeout(
     () => {
-      revealElements.forEach(
-        element => {
-          element.classList.add(
-            'visible'
-          );
-        }
-      );
+      revealElements.forEach(element => {
+        element.classList.add('visible');
+      });
     },
     1800
   );
@@ -884,7 +593,7 @@ function initializeScrollReveals() {
 
 
 /* ======================================================
-   IMPACT COUNTER ANIMATION
+   ABOUT IMPACT COUNTER ANIMATION
 ====================================================== */
 
 function animateCounter(
@@ -895,191 +604,113 @@ function animateCounter(
   duration = 1400
 ) {
   /*
-    Reduced motion:
-    immediately display the final value.
+    Respect reduced motion.
   */
 
-  if (
-    prefersReducedMotion.matches
-  ) {
-    element.textContent =
-      `${prefix}${target}${suffix}`;
-
+  if (prefersReducedMotion.matches) {
+    element.textContent = `${prefix}${target}${suffix}`;
     return;
   }
 
+  const startTime = performance.now();
 
-  const startTime =
-    performance.now();
+  function updateCounter(currentTime) {
+    const elapsed = currentTime - startTime;
 
-
-  function updateCounter(
-    currentTime
-  ) {
-    const elapsed =
-      currentTime -
-      startTime;
-
-
-    const progress =
-      Math.min(
-        elapsed /
-          duration,
-        1
-      );
-
-
-    /*
-      Smooth ease-out.
-    */
+    const progress = Math.min(
+      elapsed / duration,
+      1
+    );
 
     const easedProgress =
-      1 -
-      Math.pow(
-        1 - progress,
-        3
-      );
+      1 - Math.pow(1 - progress, 3);
 
-
-    const currentValue =
-      Math.round(
-        easedProgress *
-        target
-      );
-
+    const currentValue = Math.round(
+      easedProgress * target
+    );
 
     element.textContent =
       `${prefix}${currentValue}${suffix}`;
 
-
     if (progress < 1) {
-      requestAnimationFrame(
-        updateCounter
-      );
+      requestAnimationFrame(updateCounter);
     }
   }
 
-
-  requestAnimationFrame(
-    updateCounter
-  );
+  requestAnimationFrame(updateCounter);
 }
 
 
 /* ======================================================
-   INITIALIZE IMPACT COUNTERS
+   INITIALIZE ABOUT IMPACT COUNTERS
 ====================================================== */
 
 function initializeImpactCounters() {
-  const impactItems =
-    document.querySelectorAll(
-      '.impact-item'
-    );
+  /*
+    Updated to match the new About section.
+  */
 
+  const impactItems = document.querySelectorAll(
+    '.about-impact-stat'
+  );
 
   if (!impactItems.length) {
     return;
   }
 
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) {
+          return;
+        }
 
-  const observer =
-    new IntersectionObserver(
-      entries => {
-        entries.forEach(
-          entry => {
-            if (
-              !entry.isIntersecting
-            ) {
-              return;
-            }
+        const valueElement = entry.target.querySelector(
+          'strong'
+        );
 
+        if (
+          valueElement &&
+          !valueElement.dataset.animated
+        ) {
+          /*
+            Read the original displayed value.
+            Examples: 5+, 10+, 25%.
+          */
 
-            /*
-              Activates the gold top line.
-            */
+          const originalText = valueElement.textContent.trim();
 
-            entry.target.classList.add(
-              'in-view'
-            );
+          const match = originalText.match(
+            /^([^0-9]*)(\d+)(.*)$/
+          );
 
+          if (match) {
+            const prefix = match[1];
+            const target = Number.parseInt(match[2], 10);
+            const suffix = match[3];
 
-            const valueElement =
-              entry.target.querySelector(
-                '.impact-val'
-              );
+            valueElement.dataset.animated = 'true';
 
-
-            /*
-              Prevent duplicate animation.
-            */
-
-            if (
-              valueElement &&
-              !valueElement.dataset
-                .animated
-            ) {
-              const target =
-                Number.parseInt(
-                  valueElement
-                    .dataset
-                    .target,
-                  10
-                );
-
-
-              if (
-                !Number.isNaN(
-                  target
-                )
-              ) {
-                valueElement.dataset
-                  .animated =
-                  'true';
-
-
-                const prefix =
-                  valueElement
-                    .dataset
-                    .prefix ||
-                  '';
-
-
-                const suffix =
-                  valueElement
-                    .dataset
-                    .suffix ||
-                  '';
-
-
-                animateCounter(
-                  valueElement,
-                  target,
-                  prefix,
-                  suffix
-                );
-              }
-            }
-
-
-            observer.unobserve(
-              entry.target
+            animateCounter(
+              valueElement,
+              target,
+              prefix,
+              suffix
             );
           }
-        );
-      },
-      {
-        threshold: 0.3
-      }
-    );
+        }
 
-
-  impactItems.forEach(
-    item => {
-      observer.observe(
-        item
-      );
+        observer.unobserve(entry.target);
+      });
+    },
+    {
+      threshold: 0.3
     }
   );
+
+  impactItems.forEach(item => {
+    observer.observe(item);
+  });
 }
 
 
@@ -1088,24 +719,17 @@ function initializeImpactCounters() {
 ====================================================== */
 
 function initializeExperience() {
-  const experienceEntries =
-    document.querySelectorAll(
-      '.experience-entry'
-    );
-
+  const experienceEntries = document.querySelectorAll(
+    '.experience-entry'
+  );
 
   /*
-    Experience is intentionally static now.
-    Nothing opens or closes.
+    Experience entries remain fully expanded.
   */
 
-  experienceEntries.forEach(
-    entry => {
-      entry.removeAttribute(
-        'aria-expanded'
-      );
-    }
-  );
+  experienceEntries.forEach(entry => {
+    entry.removeAttribute('aria-expanded');
+  });
 }
 
 
@@ -1114,101 +738,23 @@ function initializeExperience() {
 ====================================================== */
 
 function initializeProjects() {
-  const projectEntries =
-    document.querySelectorAll(
-      '.project-entry'
-    );
-
-
-  /*
-    Projects are fully expanded and visible.
-    There is no Explore Project behavior.
-  */
-
-  projectEntries.forEach(
-    entry => {
-      const caseStudy =
-        entry.querySelector(
-          '.project-case-study'
-        );
-
-
-      if (caseStudy) {
-        caseStudy.hidden = false;
-      }
-    }
+  const projectEntries = document.querySelectorAll(
+    '.project-entry'
   );
 
-
   /*
-    Remove any leftover Explore Project
-    buttons from older versions.
+    All project case studies remain visible.
   */
 
-  document
-    .querySelectorAll(
-      '.project-explore'
-    )
-    .forEach(
-      element => {
-        element.remove();
-      }
+  projectEntries.forEach(entry => {
+    const caseStudy = entry.querySelector(
+      '.project-case-study'
     );
 
-
-  /*
-    Remove leftover older hidden
-    project-detail containers if somehow
-    still present in the DOM.
-  */
-
-  document
-    .querySelectorAll(
-      '.project-detail[hidden]'
-    )
-    .forEach(
-      detail => {
-        detail.hidden = false;
-      }
-    );
-}
-
-
-/* ======================================================
-   CLEAN UP OLD ACCORDION MARKUP
-====================================================== */
-
-function cleanLegacyAccordionState() {
-  /*
-    The new HTML should not contain these,
-    but cleaning the old state prevents stale
-    classes from affecting the page if Chrome
-    restores an older DOM state.
-  */
-
-  document
-    .querySelectorAll(
-      '.exp-item.open'
-    )
-    .forEach(
-      item => {
-        item.classList.remove(
-          'open'
-        );
-      }
-    );
-
-
-  document
-    .querySelectorAll(
-      '.exp-body'
-    )
-    .forEach(
-      bodyElement => {
-        bodyElement.style
-          .maxHeight = '';
-      }
-    );
+    if (caseStudy) {
+      caseStudy.hidden = false;
+    }
+  });
 }
 
 
@@ -1220,42 +766,34 @@ function initializeResizeHandling() {
   window.addEventListener(
     'resize',
     () => {
-      window.clearTimeout(
-        resizeTimer
+      window.clearTimeout(resizeTimer);
+
+      resizeTimer = window.setTimeout(
+        () => {
+          /*
+            Recalculate scroll progress.
+          */
+
+          updateScrollProgress();
+
+          /*
+            Reset hero spotlight.
+          */
+
+          if (hero) {
+            hero.style.setProperty(
+              '--spotlight-x',
+              '70%'
+            );
+
+            hero.style.setProperty(
+              '--spotlight-y',
+              '35%'
+            );
+          }
+        },
+        120
       );
-
-
-      resizeTimer =
-        window.setTimeout(
-          () => {
-            /*
-              Progress height can change when
-              responsive content wraps.
-            */
-
-            updateScrollProgress();
-
-
-            /*
-              Reset hero spotlight to a sensible
-              position after viewport changes.
-            */
-
-            if (hero) {
-              hero.style.setProperty(
-                '--spotlight-x',
-                '70%'
-              );
-
-
-              hero.style.setProperty(
-                '--spotlight-y',
-                '35%'
-              );
-            }
-          },
-          120
-        );
     },
     {
       passive: true
@@ -1276,77 +814,46 @@ function initializeReducedMotionHandling() {
         return;
       }
 
-
       /*
         Remove custom cursor.
       */
 
-      document
-        .querySelector(
-          '.luxury-cursor'
-        )
-        ?.remove();
+      document.querySelector(
+        '.luxury-cursor'
+      )?.remove();
 
-
-      document
-        .querySelector(
-          '.luxury-cursor-label'
-        )
-        ?.remove();
-
+      document.querySelector(
+        '.luxury-cursor-label'
+      )?.remove();
 
       /*
-        Ensure all reveal content is shown.
+        Reveal all content.
       */
 
-      document
-        .querySelectorAll(
-          '.reveal'
-        )
-        .forEach(
-          element => {
-            element.classList.add(
-              'visible'
-            );
-          }
-        );
-
+      document.querySelectorAll(
+        '.reveal'
+      ).forEach(element => {
+        element.classList.add('visible');
+      });
 
       /*
-        Ensure hero is fully visible.
+        Ensure hero is visible.
       */
 
-      body.classList.add(
-        'page-ready'
-      );
-
+      body.classList.add('page-ready');
 
       /*
-        Immediately finish all counters.
+        Finish impact counters.
       */
 
-      document
-        .querySelectorAll(
-          '.impact-val[data-target]'
-        )
-        .forEach(
-          element => {
-            const target =
-              element.dataset.target;
-
-            const prefix =
-              element.dataset.prefix ||
-              '';
-
-            const suffix =
-              element.dataset.suffix ||
-              '';
-
-
-            element.textContent =
-              `${prefix}${target}${suffix}`;
-          }
-        );
+      document.querySelectorAll(
+        '.about-impact-stat strong'
+      ).forEach(element => {
+        if (element.dataset.originalValue) {
+          element.textContent =
+            element.dataset.originalValue;
+        }
+      });
     }
   );
 }
@@ -1358,43 +865,30 @@ function initializeReducedMotionHandling() {
 
 function removeLegacyElements() {
   /*
-    Remove cinematic intro if leftover
-    from an older version.
+    Remove any old cinematic intro elements.
   */
 
-  document
-    .querySelectorAll(
-      '.intro-overlay'
-    )
-    .forEach(
-      element => {
-        element.remove();
-      }
-    );
-
+  document.querySelectorAll(
+    '.intro-overlay'
+  ).forEach(element => {
+    element.remove();
+  });
 
   /*
-    Remove scrolling manifesto if leftover.
+    Remove old manifesto elements.
   */
 
-  document
-    .querySelectorAll(
-      '.brand-manifesto'
-    )
-    .forEach(
-      element => {
-        element.remove();
-      }
-    );
-
+  document.querySelectorAll(
+    '.brand-manifesto'
+  ).forEach(element => {
+    element.remove();
+  });
 
   /*
-    Remove old body lock.
+    Remove leftover body lock.
   */
 
-  body.classList.remove(
-    'intro-active'
-  );
+  body.classList.remove('intro-active');
 }
 
 
@@ -1404,22 +898,17 @@ function removeLegacyElements() {
 
 function initializePortfolio() {
   /*
-    Cleanup first.
+    Clean up older elements.
   */
 
   removeLegacyElements();
-
-  cleanLegacyAccordionState();
-
 
   /*
     Hero.
   */
 
   initializePage();
-
   initializeHeroSpotlight();
-
 
   /*
     Custom cursor.
@@ -1427,46 +916,35 @@ function initializePortfolio() {
 
   createCustomCursor();
 
-
   /*
     Navigation.
   */
 
   initializeActiveNavigation();
-
   initializeSmoothNavigation();
-
   initializeScrollEvents();
 
-
   /*
-    Main page content.
+    Page content.
   */
 
   initializeExperience();
-
   initializeProjects();
-
   initializeImpactCounters();
-
   initializeScrollReveals();
-
 
   /*
     Browser behavior.
   */
 
   initializeResizeHandling();
-
   initializeReducedMotionHandling();
-
 
   /*
     Initial measurements.
   */
 
   updateNavigation();
-
   updateScrollProgress();
 }
 
@@ -1475,10 +953,7 @@ function initializePortfolio() {
    START APPLICATION
 ====================================================== */
 
-if (
-  document.readyState ===
-  'loading'
-) {
+if (document.readyState === 'loading') {
   document.addEventListener(
     'DOMContentLoaded',
     initializePortfolio
@@ -1496,60 +971,37 @@ window.addEventListener(
   'load',
   () => {
     /*
-      Recalculate after Google Fonts and
-      other resources have loaded.
+      Recalculate after fonts and resources load.
     */
 
     updateNavigation();
-
     updateScrollProgress();
 
-
     /*
-      Make sure projects remain visible.
+      Ensure project case studies are visible.
     */
 
-    document
-      .querySelectorAll(
-        '.project-case-study'
-      )
-      .forEach(
-        caseStudy => {
-          caseStudy.hidden = false;
-        }
-      );
-
+    document.querySelectorAll(
+      '.project-case-study'
+    ).forEach(caseStudy => {
+      caseStudy.hidden = false;
+    });
 
     /*
-      Last reveal fallback.
+      Final reveal fallback.
     */
 
-    document
-      .querySelectorAll(
-        '.reveal'
-      )
-      .forEach(
-        element => {
-          /*
-            IntersectionObserver handles the
-            normal animation. This only fixes
-            content that somehow remained hidden.
-          */
+    document.querySelectorAll(
+      '.reveal'
+    ).forEach(element => {
+      const rect = element.getBoundingClientRect();
 
-          const rect =
-            element.getBoundingClientRect();
-
-
-          if (
-            rect.top <
-            window.innerHeight *
-              1.15
-          ) {
-            element.classList.add(
-              'visible'
-            );
-          }
-        }
-      );
+      if (
+        rect.top <
+        window.innerHeight * 1.15
+      ) {
+        element.classList.add('visible');
+      }
+    });
   }
 );
